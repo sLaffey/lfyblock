@@ -319,14 +319,12 @@ public final class WorldVerifier {
             int respawnRadius = overworld.getGameRules().get(GameRules.RESPAWN_RADIUS);
             boolean matches = spawn.equals(SkyWorldGen.WORLD_SPAWN);
             if (spawnPrepared) {
-                boolean radiusOk = respawnRadius == SkyWorldGen.NEW_WORLD_RESPAWN_RADIUS;
-                boolean pass = matches && radiusOk;
-                spawnPass = pass;
+                spawnPass = matches;
                 send(source, String.format(Locale.ROOT,
-                        "出生点: %s | 期望=(%d,%d,%d) | 实际=(%d,%d,%d) | respawn_radius=%d（期望 %d） | 新世界=true",
-                        pass ? "PASS" : "FAIL", SkyWorldGen.WORLD_SPAWN.getX(), SkyWorldGen.WORLD_SPAWN.getY(),
+                        "出生点: %s | 期望=(%d,%d,%d) | 实际=(%d,%d,%d) | respawn_radius=%d | 新世界=true",
+                        matches ? "PASS" : "FAIL", SkyWorldGen.WORLD_SPAWN.getX(), SkyWorldGen.WORLD_SPAWN.getY(),
                         SkyWorldGen.WORLD_SPAWN.getZ(), spawn.getX(), spawn.getY(), spawn.getZ(),
-                        respawnRadius, SkyWorldGen.NEW_WORLD_RESPAWN_RADIUS));
+                        respawnRadius));
                 return;
             }
             // Existing worlds are never modified: report a mismatch without failing.

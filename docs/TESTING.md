@@ -38,9 +38,9 @@
 
 预期结果：
 
-- 玩家位于 (0, 65, 0)，脚下 (0, 64, 0) 是草方块。
+- 玩家位于平台上，距中心 (0, 0) 的水平距离不超过 10 格，脚下是草方块、泥土或橡树方块，不会出现在平台之外。
 - 出生点附近没有奖励箱。
-- `/gamerule respawn_radius` 的值为 0。
+- `/gamerule respawn_radius` 的值为原版默认值 10。
 - `/lfyblock status` 输出默认配置：`platformRadius=10`、`netherLavaDepth=5`、`endKeepRadius=48`、`endKeepIronBars=false`、`masonTradeEnabled=true`、`masonFrameCost=6`、`masonFrameCount=12`、`masonMaxTrades=12`。
 
 ### 3.2 立即运行世界检查
@@ -55,7 +55,7 @@
 
 ```text
 lfyblock verify: 圆心=(0,0) 高度=64 platformRadius=10 netherLavaDepth=5 endKeepRadius=48 endKeepIronBars=false
-出生点: PASS | 期望=(0,64,0) | 实际=(0,64,0) | respawn_radius=0（期望 0） | 新世界=true
+出生点: PASS | 期望=(0,64,0) | 实际=(0,64,0) | respawn_radius=10 | 新世界=true
 主世界: PASS | 草方块=316/316 | 树=63/63 | 缺失=0 | 多余=0 | 树位置=(3,64,0) | ...
 下界: PASS | 岩浆=N/N | 错误层=0 | 多余=0 | ...
 末地: PASS | 保留 黑曜石=... 基岩=... 铁栏杆=0 末影水晶=... | 实体加载=ok | 多余=0 | ...

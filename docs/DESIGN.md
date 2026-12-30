@@ -128,9 +128,9 @@ Mixin 配置位于 `src/main/resources/lfyblock.mixins.json`，设置 `required`
 1. 服务端为 `GameTestServer` 时将 `spawnPrepared` 设为 false 并返回。
 2. 仅处理非客户端的主世界。
 3. 读取 `server.getWorldData().overworldData()`。若 `isInitialized()` 为 true，视为已有世界，将 `spawnPrepared` 设为 false，不修改任何数据。
-4. 若尚未初始化，将主世界出生点设为 `(0, 64, 0)`、朝向参数均为 0，将 `isInitialized()` 设为 true，将游戏规则 `respawn_radius` 设为 0，并将 `spawnPrepared` 设为 true。
+4. 若尚未初始化，将主世界出生点设为 `(0, 64, 0)`、朝向参数均为 0，将 `isInitialized()` 设为 true，并将 `spawnPrepared` 设为 true。不修改 `respawn_radius`，它保持原版默认值 10。
 
-`isInitialized()` 设为 true 后，原版创建世界流程会跳过 `setInitialSpawn()` 及奖励箱搜索。玩家实际落点由出生点数据 (0, 64, 0)、实心中心草方块和 `respawn_radius=0` 共同决定，为 (0, 65, 0)。
+`isInitialized()` 设为 true 后，原版创建世界流程会跳过 `setInitialSpawn()` 及奖励箱搜索。玩家进入世界和重生时，原版重生逻辑以存档出生点为中心，在 `respawn_radius`（默认 10）范围内枚举候选列，取第一个顶部有完整实心方块且没有碰撞的列，把玩家放在该方块上方。没有任何实心方块的列会被跳过，因此玩家只会落在平台或橡树顶上，不会落入虚空。
 
 `spawnPrepared` 是静态 `volatile` 标记，在服务器停止或 GameTest 服务端加载时重置为 false。它只表示当前服务端会话是否初始化过新世界；同一个新世界在服务器重启后会被判定为已有世界，`spawnPrepared` 为 false。
 
@@ -199,7 +199,7 @@ Mixin 配置位于 `src/main/resources/lfyblock.mixins.json`，设置 `required`
 
 扫描任务依次输出并记录以下结果：
 
-- 出生点：读取主世界 `getRespawnData().pos()` 和 `respawn_radius`。`spawnPrepared` 为 true 时，要求出生点为 (0, 64, 0) 且 `respawn_radius` 为 0，否则失败；`spawnPrepared` 为 false 时视为已有世界，只输出 `PASS` 或 `INFO`，并将 `spawnPass` 置为 true。
+- 出生点：读取主世界 `getRespawnData().pos()` 和 `respawn_radius`。`spawnPrepared` 为 true 时，要求出生点为 (0, 64, 0)，否则失败，`respawn_radius` 的值只输出、不参与判定；`spawnPrepared` 为 false 时视为已有世界，只输出 `PASS` 或 `INFO`，并将 `spawnPass` 置为 true。
 - 主世界：遍历扫描范围内所有区块的所有区段，平台草方块和树干基底泥土按方块类型计数；平台和树位置按 `getPlatformTreeBlock` 的预期方块类型计数；平台和树块上方的自然薄雪在允许范围内。通过条件为缺失数为 0 且多余非空气方块数为 0。结构数量和中心生物群系名称只输出，不参与判定。
 - 下界：扫描 7×7 区块；最底部 `netherLavaDepth` 层必须为岩浆源，其余位置必须为空气。通过条件为岩浆源数量等于预期、错误层数为 0、多余方块数为 0。结构数量和中心生物群系名称只输出。
 - 末地：统计保留圆内的黑曜石、基岩和铁栏杆；允许运行时方块包括任意位置的末地折跃门、原点附近出口传送门平台范围内的基岩/末地石/墙上火把/末地传送门/龙蛋，以及 (100, 48, 0) 附近 5×5×6 到达平台范围内的黑曜石或空气。通过条件为多余方块数为 0、基岩数大于 0；`endKeepRadius ≥ 47` 时还要求黑曜石数大于 0，且实体加载成功时要求末影水晶数大于 0。
@@ -222,7 +222,7 @@ Mixin 配置位于 `src/main/resources/lfyblock.mixins.json`，设置 `required`
 | 测试分组 | 用例 | 覆盖内容 |
 | --- | --- | --- |
 | 配置 | `config_defaults`、`config_sanitize_falls_back_for_invalid_values`、`config_update_publishes_new_snapshot` | 8 个默认值；越界值恢复默认值或调整为边界值，边界值保持不变；`update` 发布新快照且不修改旧快照。 |
-| 平台与几何 | `platform_circle_math`、`platform_oak_tree_geometry`、`world_spawn_target`、`nether_lava_layer_math`、`end_keep_filter`、`end_anchor_position` | 圆形平台判定；树干偏移、树干高度、树叶数量与属性、原点竖列清空；出生点目标 (0,64,0) 和落点 (0,65,0)；下界岩浆层判定；末地保留过滤；基岩锚点位置。 |
+| 平台与几何 | `platform_circle_math`、`platform_oak_tree_geometry`、`world_spawn_target`、`nether_lava_layer_math`、`end_keep_filter`、`end_anchor_position` | 圆形平台判定；树干偏移、树干高度、树叶数量与属性、原点竖列清空；出生点目标 (0,64,0) 与中心上方净空；下界岩浆层判定；末地保留过滤；基岩锚点位置。 |
 | 生成保护 | `gametest_world_is_not_stripped`、`worldgen_entity_guard_is_cross_chunk_only`、`end_runtime_block_tolerance` | 游戏测试世界不被清空；实体保护只拦截跨区块加入，末地末影水晶按保留半径放行；末地运行时方块的允许范围。 |
 | 石匠交易 | `mason_master_offers_end_portal_frame_trade`、`mason_novice_has_no_frame_trade`、`mason_trade_disabled_by_config`、`mason_trades_are_idempotent`、`mason_saved_offers_get_frame_trade_once` | 5 级石匠报价的成本、数量、最大成交次数、经验值 30、价格倍率 0.05 与空框架状态；配置修改后新报价读取新值；1 级石匠无该交易；禁用配置不添加；重复生成不重复添加；已有保存报价只补一次且不强制触发现有报价的延迟生成。 |
 

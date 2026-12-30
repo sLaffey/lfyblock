@@ -216,14 +216,10 @@ public class LfyBlockGameTests {
     public void world_spawn_target(GameTestHelper helper) {
         helper.assertTrue(SkyWorldGen.WORLD_SPAWN.equals(new BlockPos(0, 64, 0)),
                 "存档出生点目标应为 (0, 64, 0)");
-        helper.assertValueEqual(SkyWorldGen.NEW_WORLD_RESPAWN_RADIUS, 0,
-                "新世界 respawn_radius 应设为 0");
         helper.assertTrue(SkyWorldGen.isPlatformBlock(0, 64, 0, 10),
                 "出生点所在 (0, 64, 0) 应为实心平台草方块");
-        helper.assertTrue(SkyWorldGen.WORLD_SPAWN.above().equals(new BlockPos(0, 65, 0)),
-                "respawn_radius=0 时玩家应落在中心方块正上方 (0, 65, 0)");
         helper.assertTrue(SkyWorldGen.getPlatformTreeBlock(0, 65, 0, 10) == null,
-                "玩家落点 (0, 65, 0) 不应被树占据");
+                "中心草方块上方 (0, 65, 0) 不应被树占据");
         helper.succeed();
     }
 

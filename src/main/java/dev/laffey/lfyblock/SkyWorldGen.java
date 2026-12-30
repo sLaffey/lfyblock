@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -44,7 +43,6 @@ public final class SkyWorldGen {
     public static final int PLATFORM_CENTER_Z = 0;
     public static final int PLATFORM_Y = 64;
     public static final BlockPos WORLD_SPAWN = new BlockPos(PLATFORM_CENTER_X, PLATFORM_Y, PLATFORM_CENTER_Z);
-    public static final int NEW_WORLD_RESPAWN_RADIUS = 0;
     /** Vanilla end podium origin Y (DimensionDefaults.END_ISLAND_BASE_Y). */
     public static final int END_ANCHOR_X = 0;
     public static final int END_ANCHOR_Y = 63;
@@ -85,14 +83,12 @@ public final class SkyWorldGen {
 
         // Lock the spawn to the solid center grass block and mark the level
         // initialized so createLevels() skips setInitialSpawn() (and its bonus
-        // chest search). respawn_radius=0 makes vanilla place the player on
-        // (0, 65, 0), directly above the center grass block.
+        // chest search). respawn_radius keeps its vanilla default; vanilla
+        // respawn logic searches near the center for a valid landing spot.
         levelData.setSpawn(LevelData.RespawnData.of(Level.OVERWORLD, WORLD_SPAWN, 0.0F, 0.0F));
         levelData.setInitialized(true);
-        server.getGameRules().set(GameRules.RESPAWN_RADIUS, NEW_WORLD_RESPAWN_RADIUS, server);
         spawnPrepared = true;
-        LfyBlock.LOGGER.info("Locked new world spawn to {} (bonus chest skipped) and set respawn_radius={}",
-                WORLD_SPAWN, NEW_WORLD_RESPAWN_RADIUS);
+        LfyBlock.LOGGER.info("Locked new world spawn to {} (bonus chest skipped)", WORLD_SPAWN);
     }
 
     /** Returns whether the current server session initialized a new world's spawn. */
