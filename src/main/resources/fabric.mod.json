@@ -1,0 +1,25 @@
+{
+    "schemaVersion": 1,
+    "id": "lfyblock",
+    "version": "${version}",
+    "name": "LfyBlock",
+    "description": "Skyblock-style world generation (a fixed grass platform with an offset oak tree in the overworld, a lava ocean in the nether, a trimmed end) plus mason master trades.",
+    "authors": [
+        "sLaffey"
+    ],
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "dev.laffey.lfyblock.LfyBlock"
+        ]
+    },
+    "mixins": [
+        "lfyblock.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=0.20.1",
+        "minecraft": ">=26.4",
+        "java": ">=25",
+        "fabric-api": ">=0.169.3"
+    }
+}

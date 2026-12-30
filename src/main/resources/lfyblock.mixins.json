@@ -1,0 +1,17 @@
+{
+    "required": true,
+    "package": "dev.laffey.lfyblock.mixin",
+    "compatibilityLevel": "JAVA_25",
+    "mixins": [
+        "AbstractVillagerAccessor",
+        "ChunkGeneratorMixin",
+        "VillagerMixin",
+        "WorldGenRegionMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "overwrites": {
+        "requireAnnotations": true
+    }
+}
